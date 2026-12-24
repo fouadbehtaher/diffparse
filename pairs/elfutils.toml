@@ -1,0 +1,43 @@
+# Pair: elfutils libelf (in scope) against Go's debug/elf (oracle).
+id = "elfutils"
+family = "elf"
+
+[in_scope]
+name = "elfutils"
+version = "0.197"
+url = "https://mirrors.kernel.org/sourceware/elfutils/0.197/elfutils-0.197.tar.bz2"
+sha256 = "1fdf525f22dcf796d99a99ba3ea00a1f7b1ae5421bc62e8443a708920b99b904"
+source_dir = "elfutils-0.197"
+kind = "autotools"
+harness = "harnesses/elf_probe.c"
+harness_libs = ["-lz"]
+link_lib = "libelf.a"
+harness_includes = ["include"]
+configure = ["{src}/elfutils-0.197/configure", "--prefix={prefix}", "--disable-nls",
+  "--without-bzlib", "--without-lzma", "--without-zstd", "--disable-debuginfod",
+  "--disable-libdebuginfod", "--disable-demangler"]
+build = ["make", "-C", "{build}", "-j", "2"]
+install = ["make", "-C", "{build}", "install"]
+notes = "libelf only, no libdw: section and program header parsing. SHF_COMPRESSED sections are returned decompressed by libelf and raw by the oracle, so such files can only show up as an output difference."
+
+[oracle]
+name = "go-debug-elf"
+version = "go1.26.6 stdlib"
+cmd = ["{root}/oracles/bin/elf_oracle"]
+notes = "Standard-library ELF reader, no code shared with elfutils."
+
+[mutation]
+rules = ["sh_offset_oob", "sh_size_huge", "sh_type_flip", "sh_entsize", "shstrndx",
+  "shnum", "phoff", "shentsize", "sh_offset_into_ehdr", "truncate_tail"]
+max_rule_ops = 2
+
+[run]
+mutations = 2000
+seed = 1
+timeout_seconds = 5
+jobs = 2
+
+[limits]
+max_entry_bytes = 67108864
+max_total_bytes = 268435456
+max_pixels = 16777216
