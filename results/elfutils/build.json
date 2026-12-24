@@ -1,0 +1,128 @@
+{
+  "pair": "elfutils",
+  "in_scope": {
+    "name": "elfutils",
+    "version": "0.197",
+    "url": "https://mirrors.kernel.org/sourceware/elfutils/0.197/elfutils-0.197.tar.bz2",
+    "sha256_verified": "1fdf525f22dcf796d99a99ba3ea00a1f7b1ae5421bc62e8443a708920b99b904",
+    "source_dir": "/workspace/src/elfutils-0.197"
+  },
+  "oracle": {
+    "name": "go-debug-elf",
+    "version": "go1.26.6 stdlib",
+    "command": [
+      "/workspace/diffparse/oracles/bin/elf_oracle"
+    ],
+    "binary": "/workspace/diffparse/oracles/bin/elf_oracle",
+    "build_command": [
+      "go",
+      "build",
+      "-o",
+      "/workspace/diffparse/oracles/bin/elf_oracle",
+      "/workspace/diffparse/oracles/elf_oracle.go"
+    ],
+    "sha256": "3816ed047ee9a19ef0780952d428f97d8574377e161cf6a6c99022ffc8cd6f3a"
+  },
+  "variants": {
+    "plain": {
+      "build_dir": "/workspace/build/elfutils-plain",
+      "prefix": "/workspace/prefix/elfutils/plain",
+      "commands": [
+        [
+          "/workspace/src/elfutils-0.197/configure",
+          "--prefix=/workspace/prefix/elfutils/plain",
+          "--disable-nls",
+          "--without-bzlib",
+          "--without-lzma",
+          "--without-zstd",
+          "--disable-debuginfod",
+          "--disable-libdebuginfod",
+          "--disable-demangler"
+        ],
+        [
+          "make",
+          "-C",
+          "/workspace/build/elfutils-plain",
+          "-j",
+          "2"
+        ],
+        [
+          "make",
+          "-C",
+          "/workspace/build/elfutils-plain",
+          "install"
+        ]
+      ],
+      "probe": "/workspace/bin/elfutils-plain",
+      "probe_command": [
+        "gcc",
+        "-O2",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-I",
+        "/workspace/diffparse/harnesses",
+        "-I",
+        "/workspace/prefix/elfutils/plain/include",
+        "-o",
+        "/workspace/bin/elfutils-plain",
+        "harnesses/elf_probe.c",
+        "/workspace/prefix/elfutils/plain/lib/libelf.a",
+        "-lz"
+      ],
+      "probe_sha256": "419c693b042e46e5437e7876be54b1e5a0e0246e76ff809c852f7e7825381930"
+    },
+    "asan": {
+      "build_dir": "/workspace/build/elfutils-asan",
+      "prefix": "/workspace/prefix/elfutils/asan",
+      "commands": [
+        [
+          "/workspace/src/elfutils-0.197/configure",
+          "--prefix=/workspace/prefix/elfutils/asan",
+          "--disable-nls",
+          "--without-bzlib",
+          "--without-lzma",
+          "--without-zstd",
+          "--disable-debuginfod",
+          "--disable-libdebuginfod",
+          "--disable-demangler"
+        ],
+        [
+          "make",
+          "-C",
+          "/workspace/build/elfutils-asan",
+          "-j",
+          "2"
+        ],
+        [
+          "make",
+          "-C",
+          "/workspace/build/elfutils-asan",
+          "install"
+        ]
+      ],
+      "probe": "/workspace/bin/elfutils-asan",
+      "probe_command": [
+        "gcc",
+        "-O2",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-I",
+        "/workspace/diffparse/harnesses",
+        "-I",
+        "/workspace/prefix/elfutils/asan/include",
+        "-o",
+        "/workspace/bin/elfutils-asan",
+        "harnesses/elf_probe.c",
+        "/workspace/prefix/elfutils/asan/lib/libelf.a",
+        "-lz",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-fno-sanitize-recover=all",
+        "-g",
+        "-O1"
+      ],
+      "probe_sha256": "aa9c5a9e4154472e61ed8e9a0f37c82b9dfc5210a3c1cd7dc7a56746fb3de520"
+    }
+  },
+  "log": "/workspace/logs/elfutils-build.log"
+}
