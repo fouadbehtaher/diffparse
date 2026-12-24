@@ -1,0 +1,152 @@
+{
+  "pair": "libtiff",
+  "in_scope": {
+    "name": "libtiff",
+    "version": "4.7.0",
+    "url": "https://download.osgeo.org/libtiff/tiff-4.7.0.tar.gz",
+    "sha256_verified": "67160e3457365ab96c5b3286a0903aa6e78bdc44c4bc737d2e486bcecb6ba976",
+    "source_dir": "/workspace/src/tiff-4.7.0"
+  },
+  "oracle": {
+    "name": "go-image-tiff",
+    "version": "golang.org/x/image v0.49.0",
+    "command": [
+      "/workspace/diffparse/oracles/bin/tiff_oracle"
+    ],
+    "binary": "/workspace/diffparse/oracles/bin/tiff_oracle",
+    "build_command": [
+      "go",
+      "build",
+      "-o",
+      "/workspace/diffparse/oracles/bin/tiff_oracle",
+      "/workspace/diffparse/oracles/tiff_oracle.go"
+    ],
+    "sha256": "0ff07428548579b92de64e85b3040602b6804d6b9134060a601cf3a9ea247611"
+  },
+  "variants": {
+    "plain": {
+      "build_dir": "/workspace/build/libtiff-plain",
+      "prefix": "/workspace/prefix/libtiff/plain",
+      "commands": [
+        [
+          "cmake",
+          "-S",
+          "/workspace/src/tiff-4.7.0",
+          "-B",
+          "/workspace/build/libtiff-plain",
+          "-DCMAKE_BUILD_TYPE=Debug",
+          "-DBUILD_SHARED_LIBS=OFF",
+          "-Dtiff-tools=OFF",
+          "-Dtiff-tests=OFF",
+          "-Dtiff-contrib=OFF",
+          "-Dtiff-docs=OFF",
+          "-Djpeg=OFF",
+          "-Dlzma=OFF",
+          "-Dzstd=OFF",
+          "-Djbig=OFF",
+          "-Dwebp=OFF",
+          "-Dzlib=ON",
+          "-Dlibdeflate=OFF"
+        ],
+        [
+          "cmake",
+          "--build",
+          "/workspace/build/libtiff-plain",
+          "-j",
+          "2"
+        ],
+        [
+          "cmake",
+          "--install",
+          "/workspace/build/libtiff-plain",
+          "--prefix",
+          "/workspace/prefix/libtiff/plain"
+        ]
+      ],
+      "probe": "/workspace/bin/libtiff-plain",
+      "probe_command": [
+        "gcc",
+        "-O2",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-I",
+        "/workspace/diffparse/harnesses",
+        "-I",
+        "/workspace/prefix/libtiff/plain/include",
+        "-o",
+        "/workspace/bin/libtiff-plain",
+        "harnesses/tiff_probe.c",
+        "/workspace/prefix/libtiff/plain/lib/libtiff.a",
+        "-lz",
+        "-lm"
+      ],
+      "probe_sha256": "7a3d01d33eb93cb8163fffd0514e96f7061d9383c947ac867bce615a58296414"
+    },
+    "asan": {
+      "build_dir": "/workspace/build/libtiff-asan",
+      "prefix": "/workspace/prefix/libtiff/asan",
+      "commands": [
+        [
+          "cmake",
+          "-S",
+          "/workspace/src/tiff-4.7.0",
+          "-B",
+          "/workspace/build/libtiff-asan",
+          "-DCMAKE_BUILD_TYPE=Debug",
+          "-DBUILD_SHARED_LIBS=OFF",
+          "-Dtiff-tools=OFF",
+          "-Dtiff-tests=OFF",
+          "-Dtiff-contrib=OFF",
+          "-Dtiff-docs=OFF",
+          "-Djpeg=OFF",
+          "-Dlzma=OFF",
+          "-Dzstd=OFF",
+          "-Djbig=OFF",
+          "-Dwebp=OFF",
+          "-Dzlib=ON",
+          "-Dlibdeflate=OFF",
+          "-DCMAKE_C_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -O1",
+          "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -O1"
+        ],
+        [
+          "cmake",
+          "--build",
+          "/workspace/build/libtiff-asan",
+          "-j",
+          "2"
+        ],
+        [
+          "cmake",
+          "--install",
+          "/workspace/build/libtiff-asan",
+          "--prefix",
+          "/workspace/prefix/libtiff/asan"
+        ]
+      ],
+      "probe": "/workspace/bin/libtiff-asan",
+      "probe_command": [
+        "gcc",
+        "-O2",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-I",
+        "/workspace/diffparse/harnesses",
+        "-I",
+        "/workspace/prefix/libtiff/asan/include",
+        "-o",
+        "/workspace/bin/libtiff-asan",
+        "harnesses/tiff_probe.c",
+        "/workspace/prefix/libtiff/asan/lib/libtiff.a",
+        "-lz",
+        "-lm",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-fno-sanitize-recover=all",
+        "-g",
+        "-O1"
+      ],
+      "probe_sha256": "8a7e5f8fff5bb01bfdebe4cb83a801bb370e2bdae2be34b9e82693a4b4a56790"
+    }
+  },
+  "log": "/workspace/logs/libtiff-build.log"
+}
