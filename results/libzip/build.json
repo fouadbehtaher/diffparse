@@ -1,0 +1,144 @@
+{
+  "pair": "libzip",
+  "in_scope": {
+    "name": "libzip",
+    "version": "1.11.2",
+    "url": "https://libzip.org/download/libzip-1.11.2.tar.gz",
+    "sha256_verified": "6b2a43837005e1c23fdfee532b78f806863e412d2089b9c42b49ab08cbcd7665",
+    "source_dir": "/workspace/src/libzip-1.11.2"
+  },
+  "oracle": {
+    "name": "cpython-zipfile",
+    "version": "3.10.12",
+    "command": [
+      "python3",
+      "/workspace/diffparse/oracles/zipfile_oracle.py"
+    ],
+    "binary": "python3",
+    "build_command": null
+  },
+  "variants": {
+    "plain": {
+      "build_dir": "/workspace/build/libzip-plain",
+      "prefix": "/workspace/prefix/libzip/plain",
+      "commands": [
+        [
+          "cmake",
+          "-S",
+          "/workspace/src/libzip-1.11.2",
+          "-B",
+          "/workspace/build/libzip-plain",
+          "-DCMAKE_BUILD_TYPE=Debug",
+          "-DBUILD_SHARED_LIBS=OFF",
+          "-DBUILD_TOOLS=OFF",
+          "-DBUILD_REGRESS=OFF",
+          "-DBUILD_EXAMPLES=OFF",
+          "-DBUILD_DOC=OFF",
+          "-DENABLE_BZIP2=OFF",
+          "-DENABLE_LZMA=OFF",
+          "-DENABLE_ZSTD=OFF",
+          "-DENABLE_OPENSSL=OFF",
+          "-DENABLE_GNUTLS=OFF",
+          "-DENABLE_MBEDTLS=OFF",
+          "-DENABLE_COMMONCRYPTO=OFF"
+        ],
+        [
+          "cmake",
+          "--build",
+          "/workspace/build/libzip-plain",
+          "-j",
+          "2"
+        ],
+        [
+          "cmake",
+          "--install",
+          "/workspace/build/libzip-plain",
+          "--prefix",
+          "/workspace/prefix/libzip/plain"
+        ]
+      ],
+      "probe": "/workspace/bin/libzip-plain",
+      "probe_command": [
+        "gcc",
+        "-O2",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-I",
+        "/workspace/diffparse/harnesses",
+        "-I",
+        "/workspace/prefix/libzip/plain/include",
+        "-o",
+        "/workspace/bin/libzip-plain",
+        "harnesses/zip_probe.c",
+        "/workspace/prefix/libzip/plain/lib/libzip.a",
+        "-lz"
+      ],
+      "probe_sha256": "f53f99d8c377a42541088a34effd5e99969fd359d3872875d81f0149d4e979df"
+    },
+    "asan": {
+      "build_dir": "/workspace/build/libzip-asan",
+      "prefix": "/workspace/prefix/libzip/asan",
+      "commands": [
+        [
+          "cmake",
+          "-S",
+          "/workspace/src/libzip-1.11.2",
+          "-B",
+          "/workspace/build/libzip-asan",
+          "-DCMAKE_BUILD_TYPE=Debug",
+          "-DBUILD_SHARED_LIBS=OFF",
+          "-DBUILD_TOOLS=OFF",
+          "-DBUILD_REGRESS=OFF",
+          "-DBUILD_EXAMPLES=OFF",
+          "-DBUILD_DOC=OFF",
+          "-DENABLE_BZIP2=OFF",
+          "-DENABLE_LZMA=OFF",
+          "-DENABLE_ZSTD=OFF",
+          "-DENABLE_OPENSSL=OFF",
+          "-DENABLE_GNUTLS=OFF",
+          "-DENABLE_MBEDTLS=OFF",
+          "-DENABLE_COMMONCRYPTO=OFF",
+          "-DCMAKE_C_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -O1",
+          "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -O1"
+        ],
+        [
+          "cmake",
+          "--build",
+          "/workspace/build/libzip-asan",
+          "-j",
+          "2"
+        ],
+        [
+          "cmake",
+          "--install",
+          "/workspace/build/libzip-asan",
+          "--prefix",
+          "/workspace/prefix/libzip/asan"
+        ]
+      ],
+      "probe": "/workspace/bin/libzip-asan",
+      "probe_command": [
+        "gcc",
+        "-O2",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-I",
+        "/workspace/diffparse/harnesses",
+        "-I",
+        "/workspace/prefix/libzip/asan/include",
+        "-o",
+        "/workspace/bin/libzip-asan",
+        "harnesses/zip_probe.c",
+        "/workspace/prefix/libzip/asan/lib/libzip.a",
+        "-lz",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-fno-sanitize-recover=all",
+        "-g",
+        "-O1"
+      ],
+      "probe_sha256": "7a4b10d5750c2404b7e6d011294ae114b1619bef1bbd6f8b4679ebbed535cfec"
+    }
+  },
+  "log": "/workspace/logs/libzip-build.log"
+}
