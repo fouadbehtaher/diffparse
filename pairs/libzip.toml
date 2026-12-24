@@ -1,0 +1,44 @@
+# Pair: libzip (in scope) against CPython's zipfile (oracle).
+id = "libzip"
+family = "zip"
+
+[in_scope]
+name = "libzip"
+version = "1.11.2"
+url = "https://libzip.org/download/libzip-1.11.2.tar.gz"
+sha256 = "6b2a43837005e1c23fdfee532b78f806863e412d2089b9c42b49ab08cbcd7665"
+source_dir = "libzip-1.11.2"
+kind = "cmake"
+harness = "harnesses/zip_probe.c"
+harness_libs = ["-lz"]
+harness_includes = ["include"]
+configure = ["cmake", "-S", "{src}/libzip-1.11.2", "-B", "{build}", "-DCMAKE_BUILD_TYPE={bt}",
+  "-DBUILD_SHARED_LIBS=OFF", "-DBUILD_TOOLS=OFF", "-DBUILD_REGRESS=OFF", "-DBUILD_EXAMPLES=OFF",
+  "-DBUILD_DOC=OFF", "-DENABLE_BZIP2=OFF", "-DENABLE_LZMA=OFF", "-DENABLE_ZSTD=OFF",
+  "-DENABLE_OPENSSL=OFF", "-DENABLE_GNUTLS=OFF", "-DENABLE_MBEDTLS=OFF", "-DENABLE_COMMONCRYPTO=OFF"]
+build = ["cmake", "--build", "{build}", "-j", "2"]
+install = ["cmake", "--install", "{build}", "--prefix", "{prefix}"]
+notes = "zip_open with ZIP_RDONLY and no ZIP_CHECKCONS: the comparison is against default read behaviour."
+
+[oracle]
+name = "cpython-zipfile"
+version = "3.10.12"
+cmd = ["python3", "{root}/oracles/zipfile_oracle.py"]
+notes = "Pure-Python reader in the standard library; shares no code with libzip."
+
+[mutation]
+rules = ["cd_declared_size", "cd_declared_size_comp", "cd_crc", "local_size_mismatch",
+  "zip64_marker", "name_dotdot", "name_nul", "extra_len_overflow", "flag_data_descriptor",
+  "eocd_count", "cd_offset_shift", "truncate_tail", "truncate_member"]
+max_rule_ops = 2
+
+[run]
+mutations = 2000
+seed = 1
+timeout_seconds = 10
+jobs = 2
+
+[limits]
+max_entry_bytes = 67108864
+max_total_bytes = 268435456
+max_pixels = 16777216

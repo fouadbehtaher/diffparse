@@ -1,0 +1,41 @@
+# Pair: libpng (in scope) against Go's image/png (oracle).
+id = "libpng"
+family = "png"
+
+[in_scope]
+name = "libpng"
+version = "1.6.44"
+url = "https://download.sourceforge.net/libpng/libpng-1.6.44.tar.gz"
+sha256 = "8c25a7792099a0089fa1cc76c94260d0bb3f1ec52b93671b572f8bb61577b732"
+source_dir = "libpng-1.6.44"
+kind = "cmake"
+harness = "harnesses/png_probe.c"
+harness_libs = ["-lz", "-lm"]
+harness_includes = ["include"]
+configure = ["cmake", "-S", "{src}/libpng-1.6.44", "-B", "{build}", "-DCMAKE_BUILD_TYPE={bt}",
+  "-DPNG_SHARED=OFF", "-DPNG_STATIC=ON", "-DPNG_TESTS=OFF", "-DPNG_TOOLS=OFF"]
+build = ["cmake", "--build", "{build}", "-j", "2"]
+install = ["cmake", "--install", "{build}", "--prefix", "{prefix}"]
+notes = "Simplified API (png_image), RGBA8 out, first image only. Compare is on decoded pixels."
+
+[oracle]
+name = "go-image-png"
+version = "go1.26.6 stdlib"
+cmd = ["{root}/oracles/bin/png_oracle"]
+notes = "Standard-library PNG decoder, no code shared with libpng."
+
+[mutation]
+rules = ["ihdr_field", "chunk_len_overflow", "crc_flip", "truncate_idat",
+  "chunk_type_swap", "duplicate_ihdr", "drop_iend", "truncate_tail"]
+max_rule_ops = 2
+
+[run]
+mutations = 2000
+seed = 1
+timeout_seconds = 5
+jobs = 2
+
+[limits]
+max_entry_bytes = 67108864
+max_total_bytes = 268435456
+max_pixels = 16777216

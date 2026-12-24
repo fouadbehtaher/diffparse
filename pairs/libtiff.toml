@@ -1,0 +1,44 @@
+# Pair: libtiff (in scope) against Go's image/tiff (oracle).
+id = "libtiff"
+family = "tiff"
+
+[in_scope]
+name = "libtiff"
+version = "4.7.0"
+url = "https://download.osgeo.org/libtiff/tiff-4.7.0.tar.gz"
+sha256 = "67160e3457365ab96c5b3286a0903aa6e78bdc44c4bc737d2e486bcecb6ba976"
+source_dir = "tiff-4.7.0"
+kind = "cmake"
+harness = "harnesses/tiff_probe.c"
+harness_libs = ["-lz", "-lm"]
+harness_includes = ["include"]
+configure = ["cmake", "-S", "{src}/tiff-4.7.0", "-B", "{build}", "-DCMAKE_BUILD_TYPE={bt}",
+  "-DBUILD_SHARED_LIBS=OFF", "-Dtiff-tools=OFF", "-Dtiff-tests=OFF", "-Dtiff-contrib=OFF",
+  "-Dtiff-docs=OFF", "-Djpeg=OFF", "-Dlzma=OFF", "-Dzstd=OFF", "-Djbig=OFF", "-Dwebp=OFF",
+  "-Dzlib=ON", "-Dlibdeflate=OFF"]
+build = ["cmake", "--build", "{build}", "-j", "2"]
+install = ["cmake", "--install", "{build}", "--prefix", "{prefix}"]
+notes = "First directory only, decoded through TIFFReadRGBAImageOriented. Multi-page files are compared on page 1."
+
+[oracle]
+name = "go-image-tiff"
+version = "golang.org/x/image v0.49.0"
+cmd = ["{root}/oracles/bin/tiff_oracle"]
+notes = "Decodes the first IFD to pixels. No code shared with libtiff. Does not implement 4-bit grey, JPEG or OJPEG."
+
+[mutation]
+rules = ["ifd_offset_oob", "tag_count_delta", "strip_offset_oob", "strip_bytecount",
+  "compression_switch", "bits_per_sample", "dims", "type_change", "duplicate_tag",
+  "next_ifd", "truncate_payload"]
+max_rule_ops = 2
+
+[run]
+mutations = 2000
+seed = 1
+timeout_seconds = 5
+jobs = 2
+
+[limits]
+max_entry_bytes = 67108864
+max_total_bytes = 268435456
+max_pixels = 16777216
