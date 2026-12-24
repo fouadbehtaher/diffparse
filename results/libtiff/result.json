@@ -1,0 +1,157 @@
+{
+  "schema": "diffparse/result/1",
+  "pair": {
+    "id": "libtiff",
+    "family": "tiff",
+    "in_scope": {
+      "name": "libtiff",
+      "version": "4.7.0",
+      "url": "https://download.osgeo.org/libtiff/tiff-4.7.0.tar.gz",
+      "sha256": "67160e3457365ab96c5b3286a0903aa6e78bdc44c4bc737d2e486bcecb6ba976"
+    },
+    "oracle": {
+      "name": "go-image-tiff",
+      "version": "golang.org/x/image v0.49.0",
+      "command": [
+        "/workspace/diffparse/oracles/bin/tiff_oracle"
+      ]
+    },
+    "notes": "First directory only, decoded through TIFFReadRGBAImageOriented. Multi-page files are compared on page 1."
+  },
+  "build": {
+    "variants": {
+      "plain": {
+        "probe_sha256": "7a3d01d33eb93cb8163fffd0514e96f7061d9383c947ac867bce615a58296414",
+        "commands": [
+          [
+            "cmake",
+            "-S",
+            "/workspace/src/tiff-4.7.0",
+            "-B",
+            "/workspace/build/libtiff-plain",
+            "-DCMAKE_BUILD_TYPE=Debug",
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-Dtiff-tools=OFF",
+            "-Dtiff-tests=OFF",
+            "-Dtiff-contrib=OFF",
+            "-Dtiff-docs=OFF",
+            "-Djpeg=OFF",
+            "-Dlzma=OFF",
+            "-Dzstd=OFF",
+            "-Djbig=OFF",
+            "-Dwebp=OFF",
+            "-Dzlib=ON",
+            "-Dlibdeflate=OFF"
+          ],
+          [
+            "cmake",
+            "--build",
+            "/workspace/build/libtiff-plain",
+            "-j",
+            "2"
+          ],
+          [
+            "cmake",
+            "--install",
+            "/workspace/build/libtiff-plain",
+            "--prefix",
+            "/workspace/prefix/libtiff/plain"
+          ]
+        ]
+      },
+      "asan": {
+        "probe_sha256": "8a7e5f8fff5bb01bfdebe4cb83a801bb370e2bdae2be34b9e82693a4b4a56790",
+        "commands": [
+          [
+            "cmake",
+            "-S",
+            "/workspace/src/tiff-4.7.0",
+            "-B",
+            "/workspace/build/libtiff-asan",
+            "-DCMAKE_BUILD_TYPE=Debug",
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-Dtiff-tools=OFF",
+            "-Dtiff-tests=OFF",
+            "-Dtiff-contrib=OFF",
+            "-Dtiff-docs=OFF",
+            "-Djpeg=OFF",
+            "-Dlzma=OFF",
+            "-Dzstd=OFF",
+            "-Djbig=OFF",
+            "-Dwebp=OFF",
+            "-Dzlib=ON",
+            "-Dlibdeflate=OFF",
+            "-DCMAKE_C_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -O1",
+            "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -O1"
+          ],
+          [
+            "cmake",
+            "--build",
+            "/workspace/build/libtiff-asan",
+            "-j",
+            "2"
+          ],
+          [
+            "cmake",
+            "--install",
+            "/workspace/build/libtiff-asan",
+            "--prefix",
+            "/workspace/prefix/libtiff/asan"
+          ]
+        ]
+      }
+    },
+    "oracle": {
+      "binary": "/workspace/diffparse/oracles/bin/tiff_oracle",
+      "sha256": "0ff07428548579b92de64e85b3040602b6804d6b9134060a601cf3a9ea247611",
+      "build_command": [
+        "go",
+        "build",
+        "-o",
+        "/workspace/diffparse/oracles/bin/tiff_oracle",
+        "/workspace/diffparse/oracles/tiff_oracle.go"
+      ]
+    }
+  },
+  "run": {
+    "mutations": 1983,
+    "requested": 400,
+    "corpus_seeds": 4,
+    "seed": 1,
+    "rule_ops_max": 2,
+    "seconds": 18.3,
+    "limits": {
+      "max_entry_bytes": 67108864,
+      "max_total_bytes": 268435456,
+      "max_pixels": 16777216
+    }
+  },
+  "counts": {
+    "agree": 1503,
+    "c_rejects_oracle_accepts": 6,
+    "oracle_rejects_c_accepts": 474,
+    "both_accept_diff_output": 0,
+    "c_faults": 0,
+    "excluded": 0
+  },
+  "triage": {
+    "memory_safety": 0,
+    "strictness": 480,
+    "output_only": 0,
+    "fault_not_reproduced": 0,
+    "asan_not_run": 0
+  },
+  "findings": [],
+  "strictness_by_reason": {
+    "oracle=decode-error": 474,
+    "c=open-error": 5,
+    "c=decode-error": 1
+  },
+  "complete": true,
+  "honesty": {
+    "findings_require_sanitizer_run": true,
+    "strictness_is_never_a_finding": true,
+    "disagreements_without_sanitizer_run": 0,
+    "counts_sum_equals_mutations": true
+  }
+}
