@@ -1,0 +1,152 @@
+{
+  "schema": "diffparse/result/1",
+  "pair": {
+    "id": "libzip",
+    "family": "zip",
+    "in_scope": {
+      "name": "libzip",
+      "version": "1.11.2",
+      "url": "https://libzip.org/download/libzip-1.11.2.tar.gz",
+      "sha256": "6b2a43837005e1c23fdfee532b78f806863e412d2089b9c42b49ab08cbcd7665"
+    },
+    "oracle": {
+      "name": "cpython-zipfile",
+      "version": "3.10.12",
+      "command": [
+        "python3",
+        "/workspace/diffparse/oracles/zipfile_oracle.py"
+      ]
+    },
+    "notes": "zip_open with ZIP_RDONLY and no ZIP_CHECKCONS: the comparison is against default read behaviour."
+  },
+  "build": {
+    "variants": {
+      "plain": {
+        "probe_sha256": "f53f99d8c377a42541088a34effd5e99969fd359d3872875d81f0149d4e979df",
+        "commands": [
+          [
+            "cmake",
+            "-S",
+            "/workspace/src/libzip-1.11.2",
+            "-B",
+            "/workspace/build/libzip-plain",
+            "-DCMAKE_BUILD_TYPE=Debug",
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DBUILD_TOOLS=OFF",
+            "-DBUILD_REGRESS=OFF",
+            "-DBUILD_EXAMPLES=OFF",
+            "-DBUILD_DOC=OFF",
+            "-DENABLE_BZIP2=OFF",
+            "-DENABLE_LZMA=OFF",
+            "-DENABLE_ZSTD=OFF",
+            "-DENABLE_OPENSSL=OFF",
+            "-DENABLE_GNUTLS=OFF",
+            "-DENABLE_MBEDTLS=OFF",
+            "-DENABLE_COMMONCRYPTO=OFF"
+          ],
+          [
+            "cmake",
+            "--build",
+            "/workspace/build/libzip-plain",
+            "-j",
+            "2"
+          ],
+          [
+            "cmake",
+            "--install",
+            "/workspace/build/libzip-plain",
+            "--prefix",
+            "/workspace/prefix/libzip/plain"
+          ]
+        ]
+      },
+      "asan": {
+        "probe_sha256": "7a4b10d5750c2404b7e6d011294ae114b1619bef1bbd6f8b4679ebbed535cfec",
+        "commands": [
+          [
+            "cmake",
+            "-S",
+            "/workspace/src/libzip-1.11.2",
+            "-B",
+            "/workspace/build/libzip-asan",
+            "-DCMAKE_BUILD_TYPE=Debug",
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DBUILD_TOOLS=OFF",
+            "-DBUILD_REGRESS=OFF",
+            "-DBUILD_EXAMPLES=OFF",
+            "-DBUILD_DOC=OFF",
+            "-DENABLE_BZIP2=OFF",
+            "-DENABLE_LZMA=OFF",
+            "-DENABLE_ZSTD=OFF",
+            "-DENABLE_OPENSSL=OFF",
+            "-DENABLE_GNUTLS=OFF",
+            "-DENABLE_MBEDTLS=OFF",
+            "-DENABLE_COMMONCRYPTO=OFF",
+            "-DCMAKE_C_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -O1",
+            "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -O1"
+          ],
+          [
+            "cmake",
+            "--build",
+            "/workspace/build/libzip-asan",
+            "-j",
+            "2"
+          ],
+          [
+            "cmake",
+            "--install",
+            "/workspace/build/libzip-asan",
+            "--prefix",
+            "/workspace/prefix/libzip/asan"
+          ]
+        ]
+      }
+    },
+    "oracle": {
+      "binary": "python3",
+      "sha256": null,
+      "build_command": null
+    }
+  },
+  "run": {
+    "mutations": 1991,
+    "requested": 400,
+    "corpus_seeds": 4,
+    "seed": 1,
+    "rule_ops_max": 2,
+    "seconds": 32.5,
+    "limits": {
+      "max_entry_bytes": 67108864,
+      "max_total_bytes": 268435456,
+      "max_pixels": 16777216
+    }
+  },
+  "counts": {
+    "agree": 1595,
+    "c_rejects_oracle_accepts": 320,
+    "oracle_rejects_c_accepts": 76,
+    "both_accept_diff_output": 0,
+    "c_faults": 0,
+    "excluded": 0
+  },
+  "triage": {
+    "memory_safety": 0,
+    "strictness": 396,
+    "output_only": 0,
+    "fault_not_reproduced": 0,
+    "asan_not_run": 0
+  },
+  "findings": [],
+  "strictness_by_reason": {
+    "c=open-error": 222,
+    "c=read-error": 98,
+    "oracle=read-error": 76
+  },
+  "complete": true,
+  "honesty": {
+    "findings_require_sanitizer_run": true,
+    "strictness_is_never_a_finding": true,
+    "disagreements_without_sanitizer_run": 0,
+    "counts_sum_equals_mutations": true
+  }
+}
